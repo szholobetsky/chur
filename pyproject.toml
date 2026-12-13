@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chur"
+version = "0.1.0"
+description = "Projects as folders of md files: a table with saved views, full-text search, the values of the fields, the other tools' records - no database, the files are the only truth. Flask web UI."
+requires-python = ">=3.10"
+license = "MIT"
+readme = {file = "README.md", content-type = "text/markdown"}
+authors = [{ name = "Stanislav Zholobetskyi" }]
+dependencies = ["flask>=2.2", "waitress>=2.1", "pyyaml>=5.1", "khors>=0.1.2"]
+
+[project.optional-dependencies]
+yasna = ["yasna"]
+full = ["yasna"]
+test = ["pytest>=7.0"]
+dev = ["pytest>=7.0"]
+
+[project.urls]
+Homepage   = "https://github.com/szholobetsky/chur"
+Repository = "https://github.com/szholobetsky/chur"
+
+[project.scripts]
+chur = "chur.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["chur*"]
+
+[tool.setuptools.package-data]
+"chur" = ["webui/*", "webui/lang/*", "webui/themes/*"]

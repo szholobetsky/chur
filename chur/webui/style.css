@@ -1,0 +1,93 @@
+/* chur — the same variables as the pantheon's themes (themes/*.css, copied from boyan) */
+:root {
+  --bg: #f7f6f2; --panel: #ffffff; --text: #22252a; --dim: #6b7078; --line: #dedbd2;
+  --accent: #8a4b2a; --on-accent: #fff; --accent-soft: #f3e6dc; --code: #f1efe8; --neg: #b3261e;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --bg: #1c1d20; --panel: #25272b; --text: #e6e3dc; --dim: #9a9ea6; --line: #3a3c41;
+    --accent: #d08a5f; --on-accent: #1c1d20; --accent-soft: #3a2a1f; --code: #2d2f34; --neg: #f08a80;
+  }
+}
+:root {
+  --miss: color-mix(in oklab, var(--neg) 14%, var(--panel));
+  --hl: color-mix(in oklab, #f5c518 50%, var(--panel));
+  --row: color-mix(in oklab, var(--accent) 8%, var(--panel));
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 14px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); }
+header { display: flex; align-items: center; justify-content: space-between; padding: 10px 18px;
+         border-bottom: 1px solid var(--line); background: var(--panel); }
+.brand { font-size: 18px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.brand .logo { width: 22px; height: 22px; }
+.brand .muted { font-size: 12px; font-weight: 400; margin-left: 10px; }
+.disclaimer { margin: 0; padding: 6px 18px; font-size: 12px; color: var(--dim); border-bottom: 1px solid var(--line); }
+nav { display: flex; gap: 4px; padding: 8px 18px 0; }
+.tab { border: 1px solid transparent; border-bottom: none; background: none; padding: 7px 14px; border-radius: 6px 6px 0 0;
+       cursor: pointer; color: var(--dim); font: inherit; }
+.tab.active { background: var(--panel); border-color: var(--line); color: var(--text); }
+main { padding: 0 18px 30px; }
+.tabpane { background: var(--panel); border: 1px solid var(--line); border-radius: 0 6px 6px 6px; padding: 14px; }
+.hidden { display: none !important; }
+.muted { color: var(--dim); }
+.actions { display: flex; gap: 6px; align-items: center; }
+.storebar { display: flex; gap: 8px; align-items: center; flex: 1; margin: 0 18px; min-width: 0; }
+#storesel { max-width: 520px; min-width: 240px; }
+#store { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#profile { min-width: 180px; }
+#pname, #pover { width: 100%; margin: 2px 0 8px; }
+.small { font-size: 12px; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 6px 0; }
+.row.end { justify-content: flex-end; }
+.grow { flex: 1; }
+input, select, textarea, button { font: inherit; color: var(--text); }
+input, select, textarea { background: var(--bg); border: 1px solid var(--line); border-radius: 5px; padding: 6px 8px; }
+#q { flex: 1; min-width: 260px; }
+button { background: var(--bg); border: 1px solid var(--line); border-radius: 5px; padding: 6px 12px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+button.link { border: none; background: none; color: var(--accent); padding: 0; text-decoration: underline; }
+button.icon { padding: 3px 7px; }
+.tablewrap { overflow: auto; max-height: 62vh; border: 1px solid var(--line); border-radius: 5px; }
+table { border-collapse: collapse; width: 100%; }
+th, td { padding: 5px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; white-space: nowrap; }
+td.wrap { white-space: normal; min-width: 180px; }
+thead th { position: sticky; top: 0; background: var(--panel); z-index: 1; }
+thead tr.filters th { top: 30px; }
+th.sortable { cursor: pointer; user-select: none; }
+th .custom { color: var(--dim); font-weight: 400; }
+thead input { width: 100%; min-width: 70px; padding: 3px 5px; font-size: 12px; }
+tbody tr:hover { background: var(--row); }
+tbody tr.selected { outline: 2px solid var(--accent); outline-offset: -2px; }
+td.miss { background: var(--miss); }
+mark { background: var(--hl); color: inherit; padding: 0 1px; border-radius: 2px; }
+.panel { margin-top: 14px; border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; }
+.hit-project { margin: 8px 0 2px; }
+.hit { font-family: ui-monospace, Consolas, monospace; font-size: 12px; margin-left: 18px; white-space: pre-wrap; }
+.hit .loc { color: var(--dim); }
+#hits:not(:empty) { margin-bottom: 12px; padding: 8px 10px; border: 1px dashed var(--line); border-radius: 6px; max-height: 40vh; overflow: auto; }
+#outside { max-height: 45vh; overflow: auto; }
+.dict { display: inline-block; vertical-align: top; width: 260px; margin: 0 12px 12px 0; padding: 8px 10px;
+        border: 1px solid var(--line); border-radius: 6px; }
+.dict h4 { margin: 0 0 6px; }
+.dict .v { display: flex; justify-content: space-between; cursor: pointer; padding: 1px 3px; border-radius: 3px; }
+.dict .v:hover { background: var(--row); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
+textarea#cfg, textarea#tpl { width: 100%; height: 48vh; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+dialog { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); min-width: 460px; max-width: 90vw; }
+dialog::backdrop { background: rgba(0, 0, 0, .35); }
+.fields { display: grid; grid-template-columns: 120px 1fr; gap: 6px 10px; align-items: center; margin: 10px 0; }
+.fields label.req::after { content: " *"; color: var(--accent); }
+label.check { display: block; margin: 6px 0; }
+#dlg-view { width: 80vw; }
+#view-text { max-height: 70vh; overflow: auto; white-space: pre-wrap; font-size: 12px; }
+#toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg);
+         padding: 8px 14px; border-radius: 6px; z-index: 50; max-width: 80vw; }
+.files-list td { white-space: nowrap; }
+.src { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 9px; border: 1px solid var(--line); margin-right: 6px; }
+
+/* khors's drawer reads --bg --surface --text --text-muted --accent --border (vyrii's names); chur's themes call three
+   of them --panel --dim --line — without these the drawer took its light fallbacks inside a dark theme */
+.kh-drawer { --surface: var(--panel); --text-muted: var(--dim); --border: var(--line); --kh-on-accent: var(--on-accent); }

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chur</title>
+<link rel="icon" href="/ui/fire.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/ui/style.css">
+<link rel="stylesheet" id="theme-link" disabled>
+<script>
+  (function () {
+    var t = '';
+    try { t = localStorage.getItem('chur-theme') || ''; } catch (e) {}
+    var q = new URLSearchParams(location.search).get('theme');
+    if (q !== null) { t = q === 'chur' ? '' : q; try { localStorage.setItem('chur-theme', t); } catch (e) {} }
+    if (t) { var l = document.getElementById('theme-link'); l.href = '/ui/themes/' + t + '.css'; l.disabled = false;
+             document.documentElement.setAttribute('data-theme', t); }
+  })();
+</script>
+<link rel="stylesheet" href="/khors/_/static/khors.css">
+<script src="/ui/i18n.js"></script>
+<script src="/ui/lang/en.js"></script>
+<script src="/ui/lang/uk.js"></script>
+<script src="/ui/lang/de.js"></script>
+<script src="/ui/lang/fr.js"></script>
+<script src="/ui/lang/es.js"></script>
+<script src="/ui/lang/pt.js"></script>
+<script src="/netguard.js" defer></script>
+<script src="/khors/_/static/khors.js" defer></script>
+<script src="/ui/app.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="brand"><img src="/ui/fire.svg" alt="" class="logo">Chur</div>
+  <div class="storebar">
+    <label for="storesel" class="muted small" data-i18n="store_label">Store</label>
+    <select id="storesel" data-i18n-title="store_title"></select>
+    <span id="store" class="muted small"></span>
+  </div>
+  <div class="actions">
+    <button id="btn-new" class="primary" data-i18n="new_project">＋ New project</button>
+    <button id="btn-reload" data-i18n-title="reload_title">⟳</button>
+    <select id="theme" data-i18n-title="theme_title"></select>
+    <select id="lang" data-i18n-title="lang_title"></select>
+  </div>
+</header>
+<p class="disclaimer" data-i18n="disclaimer"></p>
+
+<nav>
+  <button class="tab active" data-tab="projects" data-i18n="tab_projects">Projects</button>
+  <button class="tab" data-tab="dicts" data-i18n="tab_dicts">Dictionaries</button>
+  <button class="tab" data-tab="settings" data-i18n="tab_settings">Settings</button>
+</nav>
+
+<main>
+  <section id="tab-projects" class="tabpane">
+    <form id="search" class="row">
+      <input id="q" type="search" data-i18n-ph="q_ph" autocomplete="off">
+      <select id="scope" data-i18n-title="scope_title"></select>
+      <button type="submit" class="primary" data-i18n="search">Search</button>
+      <button type="button" id="btn-clear" data-i18n="clear">Clear</button>
+    </form>
+    <div id="hits"></div>
+
+    <div class="row small">
+      <select id="profile" data-i18n-title="profile_title"></select>
+      <button type="button" id="btn-save-profile" data-i18n="save_profile">Save profile</button>
+      <button type="button" id="btn-del-profile" class="icon" data-i18n-title="delete_profile">🗑</button>
+      <span class="grow"></span>
+      <span id="count" class="muted"></span>
+      <button type="button" id="btn-clear-filters" class="link" data-i18n="clear_filters">clear the column filters</button>
+    </div>
+    <div class="tablewrap">
+      <table id="table">
+        <thead></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div id="files" class="panel hidden"></div>
+
+    <div class="panel outside">
+      <div class="row">
+        <b data-i18n="elsewhere">Elsewhere:</b>
+        <button type="button" id="btn-yasna" data-i18n="btn_yasna" data-i18n-title="yasna_title">Search in yasna</button>
+        <button type="button" id="btn-tools" data-i18n="btn_tools" data-i18n-title="tools_title">Search in 1bcoder · alkonost · vyrii</button>
+        <span class="muted small" data-i18n="elsewhere_hint"></span>
+      </div>
+      <div id="outside"></div>
+    </div>
+  </section>
+
+  <section id="tab-dicts" class="tabpane hidden">
+    <p class="muted small" data-i18n="dicts_hint"></p>
+    <div id="dicts"></div>
+  </section>
+
+  <section id="tab-settings" class="tabpane hidden">
+    <div class="grid2">
+      <div>
+        <h3>chur.config</h3>
+        <p class="muted small" data-i18n="cfg_hint"></p>
+        <textarea id="cfg" spellcheck="false"></textarea>
+        <button id="save-cfg" class="primary" data-i18n="save_cfg">Save chur.config</button>
+      </div>
+      <div>
+        <h3>template.md</h3>
+        <p class="muted small" data-i18n="tpl_hint"></p>
+        <textarea id="tpl" spellcheck="false"></textarea>
+        <button id="save-tpl" class="primary" data-i18n="save_tpl">Save template.md</button>
+        <button id="tpl-khors" data-i18n="tpl_khors">Open in khors</button>
+      </div>
+    </div>
+    <p class="muted small" id="paths"></p>
+  </section>
+</main>
+
+<dialog id="dlg-new">
+  <form method="dialog" id="form-new">
+    <h3 data-i18n="new_title">New project</h3>
+    <p class="muted small" data-i18n="new_hint"></p>
+    <div id="new-fields" class="fields"></div>
+    <label class="check"><input type="checkbox" id="new-open" checked> <span data-i18n="new_open">open it in the editor</span></label>
+    <div class="row end">
+      <button value="cancel" formnovalidate data-i18n="cancel">Cancel</button>
+      <button value="create" class="primary" data-i18n="create">Create</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-profile">
+  <form method="dialog" id="form-profile">
+    <h3 data-i18n="profile_dlg">Save profile</h3>
+    <p class="muted small" data-i18n="profile_what"></p>
+    <label class="check"><input type="radio" name="pmode" value="new" checked> <span data-i18n="profile_new">as a new profile</span></label>
+    <input id="pname" type="text" data-i18n-ph="profile_name_ph" maxlength="80">
+    <label class="check"><input type="radio" name="pmode" value="over"> <span data-i18n="profile_overwrite">overwrite</span></label>
+    <select id="pover"></select>
+    <div class="row end">
+      <button value="cancel" formnovalidate data-i18n="cancel">Cancel</button>
+      <button value="save" class="primary" data-i18n="save">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-view">
+  <div class="row"><b id="view-title"></b><span class="grow"></span><button id="view-close" data-i18n="close">Close</button></div>
+  <pre id="view-text"></pre>
+</dialog>
+
+<div id="toast" class="hidden"></div>
+</body>
+</html>
