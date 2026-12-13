@@ -66,7 +66,10 @@ mark { background: var(--hl); color: inherit; padding: 0 1px; border-radius: 2px
 .hit-project { margin: 8px 0 2px; }
 .hit { font-family: ui-monospace, Consolas, monospace; font-size: 12px; margin-left: 18px; white-space: pre-wrap; }
 .hit .loc { color: var(--dim); }
-#hits:not(:empty) { margin-bottom: 12px; padding: 8px 10px; border: 1px dashed var(--line); border-radius: 6px; max-height: 40vh; overflow: auto; }
+#hits:not(:empty) { margin-bottom: 8px; }
+td.found { min-width: 260px; max-width: 520px; }
+td.found .hit { margin-left: 0; cursor: pointer; }
+td.found .hit:hover { text-decoration: underline; }
 #outside { max-height: 45vh; overflow: auto; }
 .dict { display: inline-block; vertical-align: top; width: 260px; margin: 0 12px 12px 0; padding: 8px 10px;
         border: 1px solid var(--line); border-radius: 6px; }

@@ -5,7 +5,7 @@
   "use strict";
   const $ = (s, el = document) => el.querySelector(s);
   const S = { state: null, projects: [], dicts: {}, sort: { col: null, dir: 1 }, filters: {},
-              selected: null, lastTerms: [], profiles: {}, onlyIds: null,
+              selected: null, lastTerms: [], profiles: {}, onlyIds: null, hits: null,
               sid: new URLSearchParams(location.search).get("s") || "" };
   const THEMES = ["chur", "light", "dark", "soft", "ocean", "beach", "summer", "mono-light", "mono-dark"];
 
@@ -133,7 +133,7 @@
     if (S.sid) u.searchParams.set("s", S.sid); else u.searchParams.delete("s");
     history.replaceState(null, "", u);
     if (window.Khors && window.Khors.isOpen && window.Khors.isOpen()) window.Khors.close();
-    S.filters = {}; S.sort = { col: null, dir: 1 }; S.onlyIds = null; S.selected = null;
+    S.filters = {}; S.sort = { col: null, dir: 1 }; S.onlyIds = null; S.hits = null; S.selected = null;
     $("#hits").innerHTML = ""; $("#outside").innerHTML = ""; $("#files").classList.add("hidden");
     await reloadAll();
     await openLastProfile();
@@ -246,6 +246,7 @@
       h.append(el("th", { class: "sortable", title: t("sort_title"), onclick: sortBy(c, 1) },
         custom ? el("span", { class: "custom" }, c) : c, arrow(c)));
     });
+    if (S.hits) h.append(el("th", { class: "sortable", title: t("found_title"), onclick: sortBy("_found", -1) }, t("found"), arrow("_found")));
     h.append(el("th", { class: "sortable", title: t("sort_title"), onclick: sortBy("_mod", -1) }, t("modified"), arrow("_mod")));
     const f = el("tr", { class: "filters" });
     f.append(el("th", {}, ""));
@@ -256,6 +257,7 @@
       inp.addEventListener("input", () => { S.filters[c] = inp.value; renderBody(); });
       f.append(el("th", {}, inp, dl));
     });
+    if (S.hits) f.append(el("th", {}, ""));
     f.append(el("th", {}, ""));
     thead.append(h, f);
   }
@@ -265,7 +267,10 @@
       String(p.fields[k] || "").toLowerCase().includes(v.trim().toLowerCase())));
     if (S.onlyIds) rows = rows.filter((p) => S.onlyIds.has(p.id));
     const c = S.sort.col;
-    if (c) {
+    if (c === "_found" && S.hits) {
+      const n = (p) => (S.hits.get(p.id) || []).length;
+      rows = [...rows].sort((a, b) => (n(a) - n(b)) * S.sort.dir);
+    } else if (c) {
       rows = [...rows].sort((a, b) => {
         const x = c === "_mod" ? a.modified : String(a.fields[c] || "");
         const y = c === "_mod" ? b.modified : String(b.fields[c] || "");
@@ -293,6 +298,7 @@
         tr.append(el("td", { class: (miss ? "miss " : "") + (c === "NAME" || c === "KEYWORDS" ? "wrap" : ""),
                              title: miss ? t("miss_title") : v }, v));
       });
+      if (S.hits) tr.append(foundCell(p));
       tr.append(el("td", { class: "muted small" }, p.modified));
       tr.addEventListener("dblclick", () => openProject(p));
       tb.append(tr);
@@ -303,6 +309,34 @@
   function renderTable() { renderHead(); renderBody(); }
 
   // ------------------------------------------------------------------ search
+  // The places a search found live in the table itself (a column "Found"), so they
+  // sort and filter with the rows; the first two are shown, the rest behind "+N".
+  function hitLine(p, h) {
+    const line = el("div", { class: "hit", title: t("open") });
+    line.innerHTML = `<span class="loc">${esc(h.file)}:${h.line}</span>  ${highlight(h.text, S.lastTerms)}`;
+    line.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (/\.(md|markdown|txt)$/i.test(h.file)) openEditor(`projects/${p.id}/${h.file}`);
+      else openOS(p.id, h.file);
+    });
+    return line;
+  }
+  function foundCell(p) {
+    const hits = S.hits.get(p.id) || [];
+    const td = el("td", { class: "found" });
+    const SHOW = 2;
+    hits.slice(0, SHOW).forEach((h) => td.append(hitLine(p, h)));
+    if (hits.length > SHOW) {
+      const more = el("a", { href: "#", class: "small" }, t("more_hits", { n: hits.length - SHOW }));
+      more.addEventListener("click", (e) => {
+        e.preventDefault(); e.stopPropagation();
+        more.remove();
+        hits.slice(SHOW).forEach((h) => td.append(hitLine(p, h)));
+      });
+      td.append(more);
+    }
+    return td;
+  }
   async function search(ev) {
     ev && ev.preventDefault();
     const q = $("#q").value.trim();
@@ -313,37 +347,18 @@
     try {
       const r = await api("/api/search", { json: { query: q, kind, name } });
       box.innerHTML = "";
-      if (!r.results.length) {
-        box.append(el("div", { class: "muted" }, t("nothing")));
-        S.onlyIds = new Set();
-      } else {
-        S.onlyIds = new Set(r.results.map((x) => x.project.id));
-        box.append(el("div", { class: "muted small" }, t("only_them", { n: r.results.length })));
-        r.results.forEach((res) => {
-          const p = res.project;
-          box.append(el("div", { class: "hit-project" },
-            el("a", { href: "#", onclick: (e) => { e.preventDefault(); openProject(p); } }, el("b", {}, p.fields.NAME || p.id)),
-            el("span", { class: "muted small" },
-               `  ${p.fields.STATUS || ""} ${p.fields.DEADLINE ? "· " + t("deadline", { d: p.fields.DEADLINE }) : ""} · ${p.id}`)));
-          res.hits.forEach((h) => {
-            const line = el("div", { class: "hit", title: t("open") });
-            line.innerHTML = `<span class="loc">${esc(h.file)}:${h.line}</span>  ${highlight(h.text, S.lastTerms)}`;
-            line.style.cursor = "pointer";
-            line.addEventListener("click", () => {
-              if (/\.(md|markdown|txt)$/i.test(h.file)) openEditor(`projects/${p.id}/${h.file}`);
-              else openOS(p.id, h.file);
-            });
-            box.append(line);
-          });
-        });
-      }
-      renderBody();
+      S.hits = new Map(r.results.map((x) => [x.project.id, x.hits]));
+      S.onlyIds = new Set(S.hits.keys());
+      if (!r.results.length) box.append(el("div", { class: "muted" }, t("nothing")));
+      renderTable();
     } catch (e) { fail(e); }
   }
   function clearSearch() {
     $("#hits").innerHTML = "";
     S.onlyIds = null;
-    renderBody();
+    S.hits = null;
+    if (S.sort.col === "_found") S.sort = { col: null, dir: 1 };
+    renderTable();
   }
 
   // ------------------------------------------------------------------ files

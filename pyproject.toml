@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "chur"
-version = "0.1.1"
+version = "0.1.2"
 description = "Projects as folders of md files: a table with saved views, full-text search, the values of the fields, the other tools' records - no database, the files are the only truth. Flask web UI."
 requires-python = ">=3.10"
 license = "MIT"
